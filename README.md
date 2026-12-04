@@ -26,8 +26,8 @@ and measuring it against the hand-built graph.
 **The claim-tree corpus (where the project started).** Ten eLife papers (and two versions of one
 bioRxiv preprint, kept as method examples), each read into claim files with typed relations by a
 pipeline of language-model calls, published on the
-[site](https://zmainen.github.io/elife-claim-trees/). This corpus is model output that no person
-has checked (below).
+[site](https://zmainen.github.io/elife-claim-trees/). This corpus is model output that, a handful
+of recorded decisions aside, no person has checked (below).
 
 ## Start here
 
