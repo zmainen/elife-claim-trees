@@ -8,17 +8,14 @@ alternatives it rules out, and how these connect. A prototype built with eLife.
 The project has two lines of work, both in this repository, with the code that produces them in
 [zmainen/claim-graphs](https://github.com/zmainen/claim-graphs).
 
-**MIRA graphs (the current focus).** eLife Pathways reads graphs in
+**MIRA graphs (the current focus).** We build graphs in
 [MIRA](https://github.com/mira-science/schema), a shared schema for questions, claims, evidence
-and studies. For Gädeke et al. 2026 (eLife 105391, the paper eLife chose to start with) we built a
-MIRA graph with Claude, node by node, reviewed by Zach Mainen: 97 nodes and 162 edges, every node
-anchored to a passage copied character for
-character from the paper, every figure panel accounted for. It shows the paper's questions, the
-hypotheses it set out to test, the findings and the evidence for each, the checks that protect
-them, the rival explanations the paper argues against, and the work it leaves open. eLife Pathways
-already shows a MIRA graph from our earlier corpus export on a claims-tree page linked from the
-paper's page; we shared the hand-built graph with eLife in November 2026. It adds four subclasses to MIRA (Hypothesis, Alternative,
-Check, Cited), defined in claim-graphs'
+and studies. For Gädeke et al. 2026 (eLife 105391) we built a MIRA graph with Claude, node by
+node, reviewed by Zach Mainen: 97 nodes and 162 edges, every node anchored to a passage copied
+character for character from the paper, every figure panel accounted for. It shows the paper's
+questions, the hypotheses it set out to test, the findings and the evidence for each, the checks
+that protect them, the rival explanations the paper argues against, and the work it leaves open.
+It adds four subclasses to MIRA (Hypothesis, Alternative, Check, Cited), defined in claim-graphs'
 [MIRA profile](https://github.com/zmainen/claim-graphs/blob/main/docs/schema-mapping/mira-profile.md).
 We are now building a staged pipeline that produces such graphs without a person writing them,
 and measuring it against the hand-built graph.
@@ -33,7 +30,6 @@ of recorded decisions aside, no person has checked (below).
 
 | To see | Go to |
 |:--|:--|
-| Gädeke's MIRA page on eLife Pathways | [epp.elifepathways.org/mira/105391](https://epp.elifepathways.org/mira/105391) |
 | The Gädeke graph's files: builder, working JSON, MIRA JSON-LD, verification | [`runs/gadeke-2026-guilt-insula/mira-hand/`](runs/gadeke-2026-guilt-insula/mira-hand/README.md) |
 | The first de novo run, compared with the hand-built graph on its evidence | [`runs/gadeke-2026-guilt-insula/mira-denovo/`](runs/gadeke-2026-guilt-insula/mira-denovo/README.md) |
 | The MIRA community extractor's runs, our baseline | [`runs/gadeke-2026-guilt-insula/mira-baseline/`](runs/gadeke-2026-guilt-insula/mira-baseline/README.md) |
@@ -43,8 +39,8 @@ of recorded decisions aside, no person has checked (below).
 
 ## What a person has checked
 
-- **The hand-built Gädeke graph** was built with Claude, node by node, against the paper as
-  eLife Pathways serves it (Reviewed Preprint v2), and reviewed by Zach Mainen; some judgement
+- **The hand-built Gädeke graph** was built with Claude, node by node, against the paper's
+  Reviewed Preprint (v2), and reviewed by Zach Mainen; some judgement
   calls are still open (listed in its README). Its builder refuses to emit a graph in which any
   anchor is not verbatim in the text or any edge breaks MIRA's grammar, and reports any figure
   panel left unaccounted for (none is); every node and edge passes the verifier. The paper's
