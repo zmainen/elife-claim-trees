@@ -11,12 +11,13 @@ The project has two lines of work, both in this repository, with the code that p
 **MIRA graphs (the current focus).** eLife Pathways reads graphs in
 [MIRA](https://github.com/mira-science/schema), a shared schema for questions, claims, evidence
 and studies. For Gädeke et al. 2026 (eLife 105391, the paper eLife chose to start with) we built a
-MIRA graph by hand: 97 nodes and 162 edges, every node anchored to a passage copied character for
+MIRA graph with Claude, node by node, reviewed by Zach Mainen: 97 nodes and 162 edges, every node
+anchored to a passage copied character for
 character from the paper, every figure panel accounted for. It shows the paper's questions, the
 hypotheses it set out to test, the findings and the evidence for each, the checks that protect
 them, the rival explanations the paper argues against, and the work it leaves open. eLife Pathways
-already shows a MIRA graph from our earlier export on the paper's page; we delivered the
-hand-built graph to eLife in November 2026. It adds four subclasses to MIRA (Hypothesis, Alternative,
+already shows a MIRA graph from our earlier corpus export on a claims-tree page linked from the
+paper's page; we shared the hand-built graph with eLife in November 2026. It adds four subclasses to MIRA (Hypothesis, Alternative,
 Check, Cited), defined in claim-graphs'
 [MIRA profile](https://github.com/zmainen/claim-graphs/blob/main/docs/schema-mapping/mira-profile.md).
 We are now building a staged pipeline that produces such graphs without a person writing them,
@@ -34,7 +35,7 @@ has checked (below).
 |:--|:--|
 | Gädeke's MIRA page on eLife Pathways | [epp.elifepathways.org/mira/105391](https://epp.elifepathways.org/mira/105391) |
 | The Gädeke graph's files: builder, working JSON, MIRA JSON-LD, verification | [`runs/gadeke-2026-guilt-insula/mira-hand/`](runs/gadeke-2026-guilt-insula/mira-hand/README.md) |
-| The first de novo run, scored against the hand-built graph | [`runs/gadeke-2026-guilt-insula/mira-denovo/`](runs/gadeke-2026-guilt-insula/mira-denovo/README.md) |
+| The first de novo run, compared with the hand-built graph on its evidence | [`runs/gadeke-2026-guilt-insula/mira-denovo/`](runs/gadeke-2026-guilt-insula/mira-denovo/README.md) |
 | The MIRA community extractor's runs, our baseline | [`runs/gadeke-2026-guilt-insula/mira-baseline/`](runs/gadeke-2026-guilt-insula/mira-baseline/README.md) |
 | How the MIRA work is run, and what is left | claim-graphs [`docs/mira-track.md`](https://github.com/zmainen/claim-graphs/blob/main/docs/mira-track.md) |
 | The claim-tree corpus, browsable | [the site](https://zmainen.github.io/elife-claim-trees/) |
@@ -42,15 +43,16 @@ has checked (below).
 
 ## What a person has checked
 
-- **The hand-built Gädeke graph** was written by Zach Mainen with Claude, node by node, against
-  the paper as eLife Pathways serves it (Reviewed Preprint v2). Its builder refuses to emit a graph
-  in which any anchor is not verbatim in the text, any edge breaks MIRA's grammar, or any figure
-  panel is unaccounted for, and every node and edge passes the verifier. Its authors have not
-  reviewed it.
+- **The hand-built Gädeke graph** was built with Claude, node by node, against the paper as
+  eLife Pathways serves it (Reviewed Preprint v2), and reviewed by Zach Mainen; some judgement
+  calls are still open (listed in its README). Its builder refuses to emit a graph in which any
+  anchor is not verbatim in the text or any edge breaks MIRA's grammar, and reports any figure
+  panel left unaccounted for (none is); every node and edge passes the verifier. The paper's
+  authors have not reviewed it.
 - **The de novo runs** are model output, unadjudicated: their value is how far they reproduce the
   hand-built graph.
-- **The claim-tree corpus** was produced by language models, and no person has verified any of
-  it. Claims are found by three model calls and reconciled by a fourth; the relations between them
+- **The claim-tree corpus** was produced by language models, and apart from a handful of recorded
+  gap-claim decisions no person has verified any of it. Claims are found by three model calls and reconciled by a fourth; the relations between them
   are inferred by a fifth; the review gate the methodology specifies is passed either by another
   model or not at all. The `agent:` field on a verification record names the agent that ran the
   script, not a person who checked the result. Read it as a draft annotation layer, not as
@@ -84,15 +86,17 @@ examples from this paper, so that run was not fully blind, and the prompts are b
 second paper (Headley) is next.
 
 **Claim-tree corpus.** Working prototype. The published corpus is **10 eLife papers, 289 claims
-(wholes; the 4 parts are counted separately), 913 typed relations**; two further claim trees are
-versions of one bioRxiv preprint, kept as method examples and never folded into the corpus totals. Public site at
+(wholes; the 4 parts are counted separately), 916 typed relations**; two further claim trees are
+versions of one bioRxiv preprint, kept as method examples and never folded into the corpus totals.
+Public site at
 https://zmainen.github.io/elife-claim-trees/ (eLife papers only).
 
 Figures on the site are generated — `scripts/corpus_facts.py` counts the claim files and the
 pages substitute `{{token}}`, so a number in prose cannot drift from the corpus because it is
 not in the prose. This README is not built that way, so treat it as the one place a count can
-go stale; `python3 scripts/corpus_facts.py --print` is authoritative. It last went stale at
-254/919, against a corpus holding 289/913.
+go stale; `python3 scripts/corpus_facts.py --print` (with the machinery environment, `eval
+"$(make env)"`) is authoritative. It last went stale at 289/913, against a corpus holding
+289/916.
 
 Full methodology at `docs/method.md`, claim format at `docs/claim-format.md`, cost estimate
 for 3000-paper scaling at `docs/cost-estimate.md`.

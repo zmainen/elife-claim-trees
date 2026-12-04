@@ -2,6 +2,10 @@
 
 This is the first real run of the staged de novo extraction (`scripts/mira_denovo.py` in claim-graphs) on eLife 105391v2. "Blind" means the model never saw the hand-built graph in `../mira-hand/`. That graph was used only after assembly, to score the result.
 
+**Later correction.** The stage prompts used here carried examples taken from this paper, so the
+run was not fully blind to Gädeke even though it never saw the graph. A revision that removes
+them is on claim-graphs branch `feat/mira-prompts-v2`.
+
 - **Model.** `claude:claude-sonnet-4-5`, run through `claude -p` on the Max subscription. Each call ran isolated: in an empty temporary folder, with no settings, CLAUDE.md, memory, tools or MCP. Every call's meta file records `auth: none`, meaning no API key was used.
 - **Calls.** There were 21, taking 33.5 minutes in total. At API prices they would have cost about $3.59, though nothing was billed. Claude Code turns on extended thinking by default and temperature can't be set, so this is not the same configuration as an OpenRouter run.
 - **Text.** `text.txt` is the eLife Pathways page text, the same file as `../mira-hand/gadeke-v2.txt`. `references.txt` is the page's reference list, with 71 entries.
