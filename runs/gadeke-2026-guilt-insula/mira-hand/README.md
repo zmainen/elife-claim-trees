@@ -13,7 +13,8 @@ https://epp.elifepathways.org/mira/105391, msid 105391v2), so every anchor docks
 
 - `gadeke_hand.py` — the specification: every node with its statement, plain summary, study, panel
   and anchor, and every edge; also the builder, which refuses to emit if any anchor is not
-  character-for-character in the text, any edge breaks MIRA's grammar, or a figure panel is unaccounted for.
+  character-for-character in the text or any edge breaks MIRA's grammar, and reports any figure
+  panel left unaccounted for.
 - `gadeke-hand.graph.json` — the extractor's working-graph shape (what the prototype ingests), plus
   `subtypes`, a figure-panel `coverage` table and `figures` (IIIF image, thumbnail and page link per
   panel). Beyond the extractor's fields, nodes carry `description` (the plain summary), `anchor`

@@ -1,62 +1,98 @@
 # elife-claim-trees
 
-Open claim-panel infrastructure for scientific papers. A prototype built in collaboration with eLife.
+Claim graphs for eLife papers: what a paper claims, the evidence it offers for each claim, the
+alternatives it rules out, and how these connect. A prototype built with eLife.
 
-## What this is
+## What this is now
 
-Scientific papers make claims. Those claims are currently embedded in prose, attached to figures that bundle multiple results, and severed from the code and data that produced them. This project builds infrastructure to extract, represent, and link claims at the panel level — where a claim is a single analysis generating a single result, tied directly to the underlying code and data.
+The project has two lines of work, both in this repository, with the code that produces them in
+[zmainen/claim-graphs](https://github.com/zmainen/claim-graphs).
 
-The prototype focuses on eLife neuroscience papers, spanning a range of data quality from exemplary to average. The goal is to demonstrate that panel-level claim extraction is tractable, auditable, and useful — and to build the open infrastructure for doing it at scale.
+**MIRA graphs (the current focus).** We build graphs in
+[MIRA](https://github.com/mira-science/schema), a shared schema for questions, claims, evidence
+and studies. For Gädeke et al. 2026 (eLife 105391) we built a MIRA graph with Claude, node by
+node, reviewed by Zach Mainen: 97 nodes and 162 edges, every node anchored to a passage copied
+character for character from the paper, every figure panel accounted for. It shows the paper's
+questions, the hypotheses it set out to test, the findings and the evidence for each, the checks
+that protect them, the rival explanations the paper argues against, and the work it leaves open.
+It adds four subclasses to MIRA (Hypothesis, Alternative, Check, Cited), defined in claim-graphs'
+[MIRA profile](https://github.com/zmainen/claim-graphs/blob/main/docs/schema-mapping/mira-profile.md).
+We are now building a staged pipeline that produces such graphs without a person writing them,
+and measuring it against the hand-built graph.
 
-## The claim unit
+**The claim-tree corpus (where the project started).** Ten eLife papers (and two versions of one
+bioRxiv preprint, kept as method examples), each read into claim files with typed relations by a
+pipeline of language-model calls, published on the
+[site](https://zmainen.github.io/elife-claim-trees/). This corpus is model output that, a handful
+of recorded decisions aside, no person has checked (below).
 
-A paper contains approximately 10–20 claims. Each claim is:
+## Start here
 
-- A single declarative sentence stating what was shown
-- A panel — one figure panel or analysis block — that generated the result
-- A data source (raw or processed)
-- An analysis script that transforms data into the result
-- A set of upstream claims it depends on (e.g. a calibration result that the main finding requires)
+| To see | Go to |
+|:--|:--|
+| The Gädeke graph's files: builder, working JSON, MIRA JSON-LD, verification | [`runs/gadeke-2026-guilt-insula/mira-hand/`](runs/gadeke-2026-guilt-insula/mira-hand/README.md) |
+| The first de novo run, compared with the hand-built graph on its evidence | [`runs/gadeke-2026-guilt-insula/mira-denovo/`](runs/gadeke-2026-guilt-insula/mira-denovo/README.md) |
+| The MIRA community extractor's runs, our baseline | [`runs/gadeke-2026-guilt-insula/mira-baseline/`](runs/gadeke-2026-guilt-insula/mira-baseline/README.md) |
+| How the MIRA work is run, and what is left | claim-graphs [`docs/mira-track.md`](https://github.com/zmainen/claim-graphs/blob/main/docs/mira-track.md) |
+| The claim-tree corpus, browsable | [the site](https://zmainen.github.io/elife-claim-trees/) |
+| The claim files themselves | [`claims/`](claims/), format in [`docs/claim-format.md`](docs/claim-format.md) |
 
-This maps to the `ms_mat` format: a structured text file per claim, human-readable, machine-parseable, version-controllable.
+## What a person has checked
 
-Kenneth's formulation from our initial meeting: **the unit of publication is not a figure or a statistic — it is a computer program**. A claim is a computation: inputs (data, parameters), transformation (analysis code), output (result). A paper that cannot express its claims in this form is making assertions that cannot be independently verified.
+- **The hand-built Gädeke graph** was built with Claude, node by node, against the paper's
+  Reviewed Preprint (v2), and reviewed by Zach Mainen; some judgement
+  calls are still open (listed in its README). Its builder refuses to emit a graph in which any
+  anchor is not verbatim in the text or any edge breaks MIRA's grammar, and reports any figure
+  panel left unaccounted for (none is); every node and edge passes the verifier. The paper's
+  authors have not reviewed it.
+- **The de novo runs** are model output, unadjudicated: their value is how far they reproduce the
+  hand-built graph.
+- **The claim-tree corpus** was produced by language models, and apart from a handful of recorded
+  gap-claim decisions no person has verified any of it. Claims are found by three model calls and reconciled by a fourth; the relations between them
+  are inferred by a fifth; the review gate the methodology specifies is passed either by another
+  model or not at all. The `agent:` field on a verification record names the agent that ran the
+  script, not a person who checked the result. Read it as a draft annotation layer, not as
+  adjudicated output; [`docs/method.md`](docs/method.md) § 3 says exactly which steps are model
+  calls.
 
-## Why panel-level
+## Where it started
 
-Figures are too coarse: a single figure panel contains multiple sub-results, and the figure caption conflates them. Statistics are too granular: a p-value has no interpretive context on its own. The panel — one analysis producing one result — is the natural unit of reproducible science.
+The project began from one observation: a paper's claims are embedded in prose, attached to
+figures that bundle several results, and severed from the code and data that produced them. A
+figure is too coarse a unit and a single statistic too fine; the natural unit is the result one
+analysis produces, tied to its data and code. Kenneth's formulation from our first meeting: **the
+unit of publication is not a figure or a statistic — it is a computer program.** A claim is a
+computation, inputs and transformation and output, and a paper that cannot express its claims in
+that form makes assertions that cannot be independently checked.
 
-Existing claim-extraction approaches tend toward either sentence-level NLP (too granular, loses causal structure) or paper-level labeling (too coarse, misses the verification problem). Panel-level is the level at which reproducibility actually operates.
-
-## No human checks this corpus
-
-**Every claim here was produced by a language model, and no person has verified any of it.**
-The claims are found by three model calls and reconciled by a fourth; the relations between
-them are inferred by a fifth; the review gate the methodology specifies is passed either by
-another model or not at all. The `agent:` field on a verification record names the agent that
-ran the script, not a person who checked the result.
-
-Read this as a draft annotation layer, not as adjudicated output. A human-review step is
-compatible with the format and is **not implemented**. See
-[`docs/method.md`](docs/method.md) § 3 for exactly which steps are model calls.
-
-## The claim graph
-
-Claims relate to each other via directed belongings: `supports`, `requires`, `contradicts`, `extends`. The graph is stored as plain text files — no database, no neural network required for the core structure. Each node is a claim file; each edge is a typed relation in the frontmatter. The graph is human-auditable at every level.
+That argument shaped the claim-tree corpus, where each claim is a Markdown file stating one
+proposition, the panel and paper that assert it, and typed relations to the claims it depends on.
+The relation vocabulary has grown since; it is defined in claim-graphs'
+[`docs/vocabulary.md`](https://github.com/zmainen/claim-graphs/blob/main/docs/vocabulary.md). The
+MIRA work keeps the same commitments, a verbatim anchor for every claim and evidence tied to its
+figure panel, inside a schema other platforms read. Tying each claim to the code and data behind
+it remains the part not yet built.
 
 ## Status
 
-Working prototype. The published corpus is **10 eLife papers, 289 claims (wholes; the 4 parts
-are counted separately), 913 typed relations**; two further claim trees are versions of one
-bioRxiv preprint, kept as method
-examples and never folded into the corpus totals. Public site at
+**MIRA graphs.** The hand-built Gädeke graph is at version 1.1.1 (versions and changes in
+[`runs/gadeke-2026-guilt-insula/mira-hand/CHANGELOG.md`](runs/gadeke-2026-guilt-insula/mira-hand/CHANGELOG.md)).
+The staged de novo pipeline has run once on Gädeke; a later check found its stage prompts carried
+examples from this paper, so that run was not fully blind, and the prompts are being revised. A
+second paper (Headley) is next.
+
+**Claim-tree corpus.** Working prototype. The published corpus is **10 eLife papers, 289 claims
+(wholes; the 4 parts are counted separately), 916 typed relations**; two further claim trees are
+versions of one bioRxiv preprint, kept as method examples and never folded into the corpus totals.
+Public site at
 https://zmainen.github.io/elife-claim-trees/ (eLife papers only).
 
 Figures on the site are generated — `scripts/corpus_facts.py` counts the claim files and the
 pages substitute `{{token}}`, so a number in prose cannot drift from the corpus because it is
 not in the prose. This README is not built that way, so treat it as the one place a count can
-go stale; `python3 scripts/corpus_facts.py --print` is authoritative. It last went stale at
-254/919, against a corpus holding 289/913.
+go stale; `python3 scripts/corpus_facts.py --print` (with the machinery environment, `eval
+"$(make env)"`) is authoritative. It last went stale at 289/913, against a corpus holding
+289/916.
 
 Full methodology at `docs/method.md`, claim format at `docs/claim-format.md`, cost estimate
 for 3000-paper scaling at `docs/cost-estimate.md`.
